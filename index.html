@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A/B 광고시안 비교 분석 활동지</title>
+<style>
+  :root {
+    --ink: #251d43;
+    --purple: #6540b7;
+    --purple-dark: #4f2a9c;
+    --lavender: #f5f1ff;
+    --line: #d8cafa;
+    --blue-soft: #e8f1ff;
+    --muted: #756d88;
+    --white: #fff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #eeeaf7;
+    color: var(--ink);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", "NanumSquare", sans-serif;
+  }
+  .app { padding: 22px 18px 30px; }
+  .sheet-wrap { width: 100%; overflow-x: auto; padding: 2px 0 12px; }
+  .sheet {
+    position: relative;
+    width: min(96vw, 1600px);
+    min-width: 1000px;
+    aspect-ratio: 16 / 9;
+    margin: 0 auto;
+    padding: 2.4%;
+    display: grid;
+    grid-template-rows: 8% minmax(0, 1fr) 12% 13%;
+    gap: 1.35%;
+    background: var(--lavender);
+    border: 1px solid #e0d6fa;
+    border-radius: 18px;
+    box-shadow: 0 14px 38px rgba(50, 34, 91, .13);
+    overflow: hidden;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-width: 0;
+  }
+  h1 { margin: 0; font-size: clamp(22px, 2.15vw, 36px); line-height: 1.08; letter-spacing: -.055em; font-weight: 900; white-space: nowrap; }
+  .identity { display: flex; align-items: center; justify-content: flex-end; gap: 14px; min-width: 0; width: 57%; }
+  .identity label { display: flex; align-items: center; gap: 7px; min-width: 0; white-space: nowrap; font-size: clamp(12px, 1vw, 17px); color: #41375e; }
+  .identity input {
+    width: 100%; min-width: 75px; border: 0; border-bottom: 1px solid #8574aa;
+    border-radius: 0; padding: 5px 4px; outline: none; background: transparent;
+    color: var(--ink); font: inherit; font-size: clamp(12px, .95vw, 16px);
+  }
+  .identity .name { flex: .85; }
+  .identity .topic { flex: 1.15; }
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6%; min-height: 0; }
+  .panel {
+    position: relative; min-width: 0; min-height: 0; display: grid;
+    grid-template-columns: 1fr 1fr; gap: 3.1%; padding: 2.5%;
+    background: var(--white); border: 1.5px solid #d4c4f4; border-radius: 15px;
+    box-shadow: 0 3px 9px rgba(43, 29, 76, .12);
+  }
+  .panel-tag {
+    position: absolute; z-index: 2; top: 12px; right: 14px;
+    padding: 5px 13px; color: #fff; background: var(--purple); border-radius: 7px;
+    font-size: clamp(12px, 1vw, 17px); font-weight: 800; box-shadow: 0 2px 5px #0002;
+  }
+  .image-column { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+  .upload-box {
+    position: relative; height: 94%; aspect-ratio: 210 / 297; max-width: 100%;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    background: var(--blue-soft); border: 1.5px dashed #a7bce2; border-radius: 10px;
+    color: var(--purple-dark); cursor: pointer; text-align: center;
+  }
+  .upload-box:focus-within, .upload-box.dragover { outline: 3px solid #b69ce9; outline-offset: 2px; }
+  .upload-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--blue-soft); }
+  .upload-placeholder { position: relative; z-index: 1; padding: 12px; pointer-events: none; }
+  .upload-placeholder .pic { display: block; font-size: clamp(24px, 2.4vw, 38px); margin-bottom: 9px; }
+  .upload-placeholder strong { display: block; font-size: clamp(13px, 1.12vw, 19px); line-height: 1.45; }
+  .upload-placeholder small { display: block; margin-top: 9px; font-size: clamp(10px, .72vw, 12px); color: #76699a; line-height: 1.35; }
+  .upload-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .image-actions { position: absolute; z-index: 3; left: 7px; right: 7px; bottom: 7px; display: flex; justify-content: center; gap: 6px; opacity: 0; transition: opacity .15s; }
+  .upload-box:hover .image-actions, .upload-box:focus-within .image-actions { opacity: 1; }
+  .mini-button { border: 0; border-radius: 20px; padding: 5px 10px; background: #2e2447e8; color: white; font-size: 11px; cursor: pointer; }
+  .fields { display: flex; flex-direction: column; justify-content: center; gap: 7.2%; min-width: 0; padding: 20px 2px 2px 0; }
+  .field { min-width: 0; }
+  .field label { display: block; margin-bottom: 5px; color: var(--purple-dark); font-weight: 800; font-size: clamp(12px, 1vw, 17px); }
+  .field input, .field textarea {
+    display: block; width: 100%; min-width: 0; min-height: 30px; padding: 5px 3px 7px;
+    border: 0; border-bottom: 1px solid #a99ac6; border-radius: 0; outline: none;
+    resize: none; overflow: hidden; background: transparent; color: var(--ink);
+    font: inherit; font-size: clamp(11px, .9vw, 15px); line-height: 1.35;
+  }
+  .field input:focus, .field textarea:focus, .identity input:focus { border-bottom: 2px solid var(--purple); }
+  .sentence {
+    display: grid; grid-template-columns: 17% 1fr; align-items: center; gap: 12px;
+    min-width: 0; padding: 0 1.5%; background: #fff; border: 1px solid #cbb9ef;
+    border-left: 6px solid var(--purple); border-radius: 10px; box-shadow: 0 2px 7px #32215a15;
+  }
+  .sentence-title { color: var(--purple-dark); font-weight: 900; font-size: clamp(13px, 1.05vw, 18px); white-space: nowrap; }
+  .sentence-main { min-width: 0; display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: nowrap; font-size: clamp(13px, 1.12vw, 19px); font-weight: 700; }
+  .sentence-main input {
+    min-width: 90px; width: 24%; padding: 5px 4px; border: 0; border-bottom: 1.5px solid #9074c8;
+    outline: none; color: var(--purple-dark); background: transparent; font: inherit; text-align: center;
+  }
+  .sentence-main select { padding: 4px 20px 4px 8px; border: 1px solid #c8b9e8; border-radius: 7px; background: #f7f3ff; color: var(--purple-dark); font: inherit; font-size: .9em; font-weight: 800; }
+  .examples { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2%; min-width: 0; }
+  .example {
+    min-width: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center;
+    padding: 2px 13px; border: 1px solid #d9d1ea; border-radius: 10px; background: #fff;
+    box-shadow: 0 2px 6px #32215a10;
+  }
+  .example.good { border-left: 4px solid #4f8a62; }
+  .example.bad { border-left: 4px solid #d86b67; }
+  .example-title { white-space: nowrap; font-size: clamp(11px, .9vw, 15px); font-weight: 900; }
+  .example p { margin: 0; min-width: 0; color: #55476f; font-size: clamp(10px, .8vw, 13px); line-height: 1.42; }
+  .example.good p { color: #433b5c; }
+  .example.bad p { color: #755b5d; }
+  .toolbar { display: flex; align-items: center; justify-content: center; gap: 10px; padding-top: 10px; }
+  .toolbar button {
+    border: 0; border-radius: 9px; padding: 11px 18px; font: inherit; font-size: 14px;
+    font-weight: 800; cursor: pointer; box-shadow: 0 2px 5px #2d1f4c20;
+  }
+  .primary { background: var(--purple); color: #fff; }
+  .secondary { background: #fff; color: #564776; border: 1px solid #d3c7e8 !important; }
+  .tip { margin: 8px 0 0; text-align: center; color: #71677f; font-size: 12px; }
+  .print-only { display: none; }
+  @media (max-width: 700px) {
+    .app { padding: 12px 8px 20px; }
+    .sheet { margin-left: 0; margin-right: 0; }
+    .toolbar { justify-content: flex-start; padding-left: 8px; }
+  }
+  @media print {
+    @page { size: A4 landscape; margin: 0; }
+    html, body { width: 297mm; height: 210mm; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+    body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .app { width: 297mm; height: 210mm; margin: 0; padding: 0; }
+    .sheet-wrap { width: 297mm; height: 210mm; overflow: visible; padding: 0; display: flex; align-items: center; justify-content: center; }
+    .sheet {
+      width: 297mm !important; min-width: 0 !important; height: 167.0625mm !important;
+      aspect-ratio: 16 / 9; margin: 0 !important; padding: 2.4%; gap: 1.35%;
+      border-radius: 0; border: 0; box-shadow: none; break-inside: avoid; page-break-inside: avoid;
+    }
+    .toolbar, .tip, .image-actions { display: none !important; }
+    .panel { box-shadow: none; }
+    .upload-box { border-style: solid; }
+    input, textarea, select { -webkit-appearance: none; appearance: none; }
+    input::placeholder, textarea::placeholder { color: #a79db7; opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sheet-wrap">
+    <main class="sheet" id="worksheet" aria-label="A/B 광고시안 비교 분석 활동지">
+      <header class="header">
+        <h1>A/B 광고시안 비교 분석</h1>
+        <div class="identity">
+          <label class="name">이름 / 아이디 <input type="text" aria-label="이름 또는 아이디"></label>
+          <label class="topic">주제 / 제품 <input type="text" aria-label="주제 또는 제품"></label>
+        </div>
+      </header>
+
+      <section class="panels" aria-label="A안과 B안 비교">
+        <article class="panel" data-panel="A">
+          <span class="panel-tag">A안</span>
+          <div class="image-column">
+            <label class="upload-box" tabindex="0" aria-label="A안 광고 시안 이미지 업로드">
+              <input class="upload-input" type="file" accept="image/*">
+              <span class="upload-placeholder"><span class="pic">▧</span><strong>광고 시안 이미지<br>붙여넣기</strong><small>A4 세로형 비율<br>이미지를 선택하거나 끌어오세요</small></span>
+              <div class="image-actions"><button type="button" class="mini-button replace">이미지 변경</button><button type="button" class="mini-button remove">삭제</button></div>
+            </label>
+          </div>
+          <div class="fields">
+            <div class="field"><label>핵심 문구</label><input type="text" aria-label="A안 핵심 문구"></div>
+            <div class="field"><label>먼저 보인 영역</label><input type="text" aria-label="A안 먼저 보인 영역"></div>
+            <div class="field"><label>CTA 위치 / 문구</label><textarea rows="2" aria-label="A안 CTA 위치와 문구"></textarea></div>
+          </div>
+        </article>
+
+        <article class="panel" data-panel="B">
+          <span class="panel-tag">B안</span>
+          <div class="image-column">
+            <label class="upload-box" tabindex="0" aria-label="B안 광고 시안 이미지 업로드">
+              <input class="upload-input" type="file" accept="image/*">
+              <span class="upload-placeholder"><span class="pic">▧</span><strong>광고 시안 이미지<br>붙여넣기</strong><small>A4 세로형 비율<br>이미지를 선택하거나 끌어오세요</small></span>
+              <div class="image-actions"><button type="button" class="mini-button replace">이미지 변경</button><button type="button" class="mini-button remove">삭제</button></div>
+            </label>
+          </div>
+          <div class="fields">
+            <div class="field"><label>핵심 문구</label><input type="text" aria-label="B안 핵심 문구"></div>
+            <div class="field"><label>먼저 보인 영역</label><input type="text" aria-label="B안 먼저 보인 영역"></div>
+            <div class="field"><label>CTA 위치 / 문구</label><textarea rows="2" aria-label="B안 CTA 위치와 문구"></textarea></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="sentence" aria-label="비교 결론 문장">
+        <div class="sentence-title">✏️ 문장 템플릿</div>
+        <div class="sentence-main">
+          <span>데이터를 보면</span>
+          <input type="text" id="reason" aria-label="비교 근거" placeholder="비교 근거">
+          <span>때문에</span>
+          <select id="winner" aria-label="더 효과적인 광고안"><option value="A">A</option><option value="B" selected>B</option></select>
+          <span>안이 더 효과적이다.</span>
+        </div>
+      </section>
+
+      <section class="examples" aria-label="좋은 문장과 고쳐야 할 문장 예시">
+        <div class="example good"><div class="example-title">✅ 좋은 예</div><p>“문구·CTA 응시 시간이 B안(1.8초)이 A안(0.4초)보다 길기 때문에 B안이 더 효과적이다.”</p></div>
+        <div class="example bad"><div class="example-title">❌ 고쳐야 할 예</div><p>“B안이 더 예뻐 보이기 때문에 효과적이다.” (수치 없이 느낌만 쓰기 금지)</p></div>
+      </section>
+    </main>
+  </div>
+  <div class="toolbar">
+    <button class="primary" id="printBtn" type="button">PDF 다운로드 / 인쇄</button>
+    <button class="secondary" id="resetBtn" type="button">활동지 초기화</button>
+  </div>
+  <p class="tip">PDF 저장 시 인쇄 창에서 ‘PDF로 저장’을 선택하세요. A/B 이미지와 작성 내용이 현재 화면 그대로 한 장에 저장됩니다.</p>
+</div>
+<script>
+(function () {
+  const panels = Array.from(document.querySelectorAll('.panel'));
+  function setImage(box, file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      let img = box.querySelector('img');
+      if (!img) {
+        img = document.createElement('img');
+        img.alt = '업로드한 광고 시안';
+        box.appendChild(img);
+      }
+      img.src = reader.result;
+      const placeholder = box.querySelector('.upload-placeholder');
+      if (placeholder) placeholder.style.display = 'none';
+      box.dataset.filename = file.name;
+    };
+    reader.readAsDataURL(file);
+  }
+  panels.forEach(panel => {
+    const box = panel.querySelector('.upload-box');
+    const input = panel.querySelector('.upload-input');
+    input.addEventListener('change', () => setImage(box, input.files && input.files[0]));
+    box.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); input.click(); }
+    });
+    box.addEventListener('dragover', (event) => { event.preventDefault(); box.classList.add('dragover'); });
+    box.addEventListener('dragleave', () => box.classList.remove('dragover'));
+    box.addEventListener('drop', (event) => {
+      event.preventDefault(); box.classList.remove('dragover');
+      const file = event.dataTransfer && event.dataTransfer.files[0];
+      setImage(box, file);
+    });
+    panel.querySelector('.replace').addEventListener('click', (event) => { event.preventDefault(); input.click(); });
+    panel.querySelector('.remove').addEventListener('click', (event) => {
+      event.preventDefault(); event.stopPropagation();
+      const img = box.querySelector('img'); if (img) img.remove();
+      const placeholder = box.querySelector('.upload-placeholder'); if (placeholder) placeholder.style.display = '';
+      input.value = ''; delete box.dataset.filename;
+    });
+  });
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (!window.confirm('작성한 내용과 업로드한 이미지를 모두 지울까요?')) return;
+    document.querySelectorAll('input[type="text"], textarea').forEach(el => el.value = '');
+    document.getElementById('reason').value = '';
+    document.getElementById('winner').value = 'B';
+    panels.forEach(panel => {
+      const box = panel.querySelector('.upload-box');
+      const img = box.querySelector('img'); if (img) img.remove();
+      const placeholder = box.querySelector('.upload-placeholder'); if (placeholder) placeholder.style.display = '';
+      panel.querySelector('.upload-input').value = ''; delete box.dataset.filename;
+    });
+  });
+})();
+</script>
+</body>
+</html>
